@@ -28,6 +28,23 @@ export default function LoginPage() {
   const [loading, setLoading] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
+  React.useEffect(() => {
+    const error = new URLSearchParams(window.location.search).get("error");
+    if (error === "expired_link") {
+      setErrorMsg(
+        "Deze bevestigingslink is verlopen of al gebruikt. Vraag een nieuwe bevestigingsmail aan."
+      );
+    } else if (error === "invalid_link") {
+      setErrorMsg(
+        "Deze bevestigingslink is ongeldig. Vraag een nieuwe bevestigingsmail aan."
+      );
+    } else if (error) {
+      setErrorMsg(
+        "De authenticatie kon niet worden voltooid. Vraag eventueel een nieuwe bevestigingsmail aan."
+      );
+    }
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);

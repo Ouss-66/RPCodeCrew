@@ -32,6 +32,32 @@ export default function RegisterPage() {
   const [loading, setLoading] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [needsEmailConfirm, setNeedsEmailConfirm] = React.useState(false);
+  const [resendLoading, setResendLoading] = React.useState(false);
+  const [resendMsg, setResendMsg] = React.useState<string | null>(null);
+
+  async function resendConfirmation() {
+    setResendLoading(true);
+    setResendMsg(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      setResendMsg(
+        error
+          ? "De bevestigingsmail kon niet opnieuw worden verzonden."
+          : "Er is een nieuwe bevestigingsmail verzonden."
+      );
+    } catch {
+      setResendMsg("De bevestigingsmail kon niet opnieuw worden verzonden.");
+    } finally {
+      setResendLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -103,7 +129,24 @@ export default function RegisterPage() {
             in je inbox om je account te activeren.
           </CardDescription>
         </CardHeader>
-        <CardFooter>
+        <CardFooter className="flex flex-col gap-3">
+          {resendMsg && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {resendMsg}
+            </p>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={resendLoading}
+            onClick={resendConfirmation}
+          >
+            {resendLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : null}
+            Nieuwe bevestigingsmail sturen
+          </Button>
           <Link href="/login" className="w-full">
             <Button variant="outline" className="w-full">
               {t.auth.backToLogin}

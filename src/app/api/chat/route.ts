@@ -196,6 +196,10 @@ OPMAAK:
               config: {
                 systemInstruction,
                 temperature: activeMode === "quiz" ? 0.5 : 0.4,
+                maxOutputTokens: 2048,
+                ...(model.includes("2.5")
+                  ? { thinkingConfig: { thinkingBudget: 0 } }
+                  : {}),
               },
             })
         );

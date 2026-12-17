@@ -11,8 +11,9 @@ export function getGeminiClient(): GoogleGenAI {
 }
 
 export function getModelCandidates(preferred?: string): string[] {
-  const primary = preferred || process.env.GEMINI_MODEL || "gemini-4-hydrogen";
-  const fallbacks = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"];
+  const primary =
+    preferred || process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const fallbacks = ["gemini-2.5-flash-lite", "gemini-2.0-flash"];
   return Array.from(new Set([primary, ...fallbacks]));
 }
 
@@ -20,8 +21,8 @@ export function getPlanningModelCandidates(): string[] {
   const primary =
     process.env.GEMINI_PLANNING_MODEL ||
     process.env.GEMINI_MODEL ||
-    "gemini-4-neon";
-  const fallbacks = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.7-flash"];
+    "gemini-2.5-flash";
+  const fallbacks = ["gemini-2.5-flash-lite", "gemini-2.0-flash"];
   return Array.from(new Set([primary, ...fallbacks]));
 }
 
