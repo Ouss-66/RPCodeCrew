@@ -11,6 +11,7 @@ import {
   FileUp,
   Layers,
   Loader2,
+  Plus,
   RotateCw,
   Save,
   Sparkles,
@@ -63,6 +64,10 @@ export function SummariesClient({
   const [flashcards, setFlashcards] =
     React.useState<Flashcard[]>(initialFlashcards);
   const [materials, setMaterials] = React.useState<Material[]>(initialMaterials);
+  const [subjectOptions, setSubjectOptions] = React.useState<Subject[]>(subjects);
+  const [showNewSubject, setShowNewSubject] = React.useState(false);
+  const [newSubjectName, setNewSubjectName] = React.useState("");
+  const [addingSubject, setAddingSubject] = React.useState(false);
 
   // Generator form state
   const [inputMode, setInputMode] = React.useState<"upload" | "paste" | "existing">(
@@ -97,6 +102,33 @@ export function SummariesClient({
     () => flashcards.filter((f) => f.summary_id === activeId),
     [flashcards, activeId]
   );
+
+  async function handleCreateSubject() {
+    const name = newSubjectName.trim();
+    if (!name) return;
+    setAddingSubject(true);
+    try {
+      const res = await fetch("/api/subjects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, color: "#4F46E5" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Vak kon niet worden aangemaakt");
+
+      setSubjectOptions((current) =>
+        [...current, data.subject].sort((a, b) => a.name.localeCompare(b.name))
+      );
+      setSubjectId(data.subject.id);
+      setNewSubjectName("");
+      setShowNewSubject(false);
+      toast.success(`Vak "${data.subject.name}" aangemaakt.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Vak aanmaken mislukt.");
+    } finally {
+      setAddingSubject(false);
+    }
+  }
 
   React.useEffect(() => {
     setIsEditing(false);
@@ -317,12 +349,48 @@ export function SummariesClient({
                       onChange={(e) => setSubjectId(e.target.value)}
                     >
                       <option value="">Geen vak</option>
-                      {subjects.map((s) => (
+                      {subjectOptions.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
                         </option>
                       ))}
                     </Select>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewSubject((visible) => !visible)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      <Plus className="h-3 w-3" />
+                      Eigen vak aanmaken
+                    </button>
+                    {showNewSubject && (
+                      <div className="flex gap-2">
+                        <Input
+                          value={newSubjectName}
+                          onChange={(e) => setNewSubjectName(e.target.value)}
+                          placeholder="Bijv. Filosofie"
+                          aria-label="Naam nieuw vak"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleCreateSubject();
+                            }
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleCreateSubject}
+                          disabled={addingSubject || !newSubjectName.trim()}
+                        >
+                          {addingSubject ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            "Toevoegen"
+                          )}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -449,47 +517,81 @@ export function SummariesClient({
                   Je hebt nog geen samenvattingen opgeslagen.
                 </p>
               ) : (
-                <ul className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                  {summaries.map((sum) => (
-                    <li
-                      key={sum.id}
-                      onClick={() => setActiveId(sum.id)}
-                      className={cn(
-                        "flex items-center justify-between gap-2 rounded-xl border p-3 text-sm cursor-pointer transition-colors",
-                        activeId === sum.id
-                          ? "border-primary bg-secondary/60"
-                          : "border-border hover:bg-muted/50"
-                      )}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium truncate">{sum.title}</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline">
-                            {FORMAT_LABELS[sum.format]}
-                          </Badge>
-                          {sum.subject && (
-                            <span className="text-xs text-muted-foreground truncate">
-                              {sum.subject.name}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteSummary(sum.id);
-                        }}
-                        aria-label={`Verwijder ${sum.title}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-4 max-h-96 overflow-y-auto pr-1">
+                  {[
+                    ...subjectOptions.map((subject) => ({
+                      id: subject.id,
+                      name: subject.name,
+                      items: summaries.filter(
+                        (summary) =>
+                          summary.subject_id === subject.id ||
+                          summary.subject?.id === subject.id
+                      ),
+                    })),
+                    {
+                      id: "none",
+                      name: "Zonder vak",
+                      items: summaries.filter((summary) => !summary.subject_id),
+                    },
+                  ]
+                    .filter((group) => group.items.length > 0)
+                    .map((group) => (
+                      <section key={group.id} className="space-y-2">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full bg-primary"
+                            style={
+                              group.id === "none"
+                                ? { backgroundColor: "#94a3b8" }
+                                : {
+                                    backgroundColor:
+                                      subjectOptions.find(
+                                        (subject) => subject.id === group.id
+                                      )?.color ?? "#4F46E5",
+                                  }
+                            }
+                          />
+                          {group.name} ({group.items.length})
+                        </h3>
+                        <ul className="space-y-2">
+                          {group.items.map((sum) => (
+                            <li
+                              key={sum.id}
+                              onClick={() => setActiveId(sum.id)}
+                              className={cn(
+                                "flex items-center justify-between gap-2 rounded-xl border p-3 text-sm cursor-pointer transition-colors",
+                                activeId === sum.id
+                                  ? "border-primary bg-secondary/60"
+                                  : "border-border hover:bg-muted/50"
+                              )}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="font-medium truncate">{sum.title}</p>
+                                <div className="mt-1 flex items-center gap-2">
+                                  <Badge variant="outline">
+                                    {FORMAT_LABELS[sum.format]}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteSummary(sum.id);
+                                }}
+                                aria-label={`Verwijder ${sum.title}`}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                </div>
               )}
             </CardContent>
           </Card>
