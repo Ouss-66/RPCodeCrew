@@ -89,14 +89,14 @@ export async function POST(request: Request) {
       .eq("user_id", user.id);
   }
 
-  // Load prior conversation history (last 20 messages)
+  // Keep enough recent context for coherent follow-up questions.
   const { data: history } = await supabase
     .from("messages")
     .select("role, content")
     .eq("chat_id", chatId)
     .eq("user_id", user.id)
     .order("created_at", { ascending: true })
-    .limit(20);
+    .limit(40);
 
   // Load selected study materials
   let materialContext = "";
@@ -153,6 +153,13 @@ ${MODE_INSTRUCTIONS[activeMode]}
 
 ${PROMPT_INJECTION_SYSTEM_RULE}
 
+WERKWIJZE:
+- Beantwoord de werkelijke vraag direct; plaats alleen noodzakelijke context.
+- Leg eerst het kernidee uit, geef daarna een kort voorbeeld en een controlevraag wanneer dat helpt.
+- Maak aannames zichtbaar in plaats van ze als feit te presenteren.
+- Geef geen lange inleidingen, herhalingen of irrelevante opties.
+- Vraag maximaal één gerichte vervolgvraag als essentiële informatie ontbreekt.
+
 REGELS VOOR BRONNEN EN EERLIJKHEID:
 ${
   materialContext
@@ -196,7 +203,7 @@ OPMAAK:
               config: {
                 systemInstruction,
                 temperature: activeMode === "quiz" ? 0.5 : 0.4,
-                maxOutputTokens: 2048,
+                maxOutputTokens: 4096,
                 ...(model.includes("2.5")
                   ? { thinkingConfig: { thinkingBudget: 0 } }
                   : {}),

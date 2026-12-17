@@ -12,7 +12,7 @@ export function getGeminiClient(): GoogleGenAI {
 
 export function getModelCandidates(preferred?: string): string[] {
   const primary =
-    preferred || process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    preferred || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const fallbacks = ["gemini-2.5-flash-lite", "gemini-2.0-flash"];
   return Array.from(new Set([primary, ...fallbacks]));
 }
@@ -21,7 +21,7 @@ export function getPlanningModelCandidates(): string[] {
   const primary =
     process.env.GEMINI_PLANNING_MODEL ||
     process.env.GEMINI_MODEL ||
-    "gemini-2.5-flash";
+    "gemini-3.5-flash-lite";
   const fallbacks = ["gemini-2.5-flash-lite", "gemini-2.0-flash"];
   return Array.from(new Set([primary, ...fallbacks]));
 }
@@ -29,6 +29,8 @@ export function getPlanningModelCandidates(): string[] {
 function isRetryableGeminiError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return (
+    msg.includes("404") ||
+    msg.includes("NOT_FOUND") ||
     msg.includes("503") ||
     msg.includes("UNAVAILABLE") ||
     msg.includes("429") ||
