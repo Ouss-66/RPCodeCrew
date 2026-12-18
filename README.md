@@ -1,40 +1,60 @@
-# RPCodeCrew
-## Local note
-Realityspace repositrie nieuw sem ze repository werkt niet
+# 🌌 DevOrbit
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+### Een interactief platform voor het vinden van IT-stages
 
-## Getting Started
+## 📖 Over het project
 
-First, run the development server:
+DevOrbit is een webapplicatie ontwikkeld door CodeCrew.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Het platform helpt MBO- en HBO-studenten bij het vinden
+van een geschikte stageplaats binnen de IT- en
+softwareontwikkelingssector.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+DevOrbit vergelijkt stagevacatures met de vaardigheden,
+programmeerkennis en voorkeuren van studenten.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Hoe werkt DevOrbit?
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+DevOrbit maakt gebruik van een interactief zonnestelsel.
 
-## Learn More
+- De gebruiker staat centraal in het zonnestelsel.
+- Stagevacatures worden weergegeven als planeten.
+- Hoe beter een vacature aansluit bij de gebruiker,
+  hoe dichter de planeet bij het middelpunt staat.
+- Gebruikers kunnen vacatures bekijken en vergelijken.
 
-To learn more about Next.js, take a look at the following resources:
+## ⭐ Belangrijkste functionaliteiten
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Persoonlijke vaardigheden instellen
+- Programmeertalen selecteren
+- Gewenste stageregio kiezen
+- Stagevacatures ophalen via een externe API
+- Vacatures vergelijken met gebruikersvoorkeuren
+- Matchpercentages weergeven
+- Interessante vacatures opslaan als favoriet
+- Vacatures visualiseren als planeten
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🎯 Doel van het project
 
-## Deploy on Vercel
+Het doel van DevOrbit is om het zoeken naar
+een geschikte IT-stage eenvoudiger, overzichtelijker
+en aantrekkelijker te maken.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 👥 Team CodeCrew
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Naam | Rol |
+|------|-----|
+| Mohamed Boulahrouz | Software Tester |
+| Salim Akalai | Product Owner |
+| Beyan Alkan | Scrum Master |
+| Sem Andreas | Project Manager |
+| Oussama Boazza | Software Developer |
+
+## 📌 Projectstatus
+
+Het project bevindt zich in de opstartfase.
+
+De eerste werkzaamheden richten zich op het
+voorbereiden van de ontwikkelomgeving,
+het vaststellen van de functionaliteiten
+en het maken van een eerste ontwerp.
